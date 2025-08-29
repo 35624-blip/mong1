@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>mongauanlnwza108lo - Calorie Tracker</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- Google Fonts: Mitr -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <style>
+        :root {
+            --primary-color: #4CAF50; /* Vibrant Green */
+            --secondary-color: #FFEB3B; /* Yellow */
+            --accent-color: #FF9800; /* Orange */
+            --light-bg: #F1F8E9; /* Light Greenish White */
+            --text-color: #333;
+            --border-color: #ddd;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Mitr', sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text-color);
+        }
+
+        .main-container {
+            max-width: 500px;
+            margin: 1rem auto 6rem auto; /* Add margin-bottom for nav bar */
+            padding: 0.5rem;
+        }
+
+        .page {
+            display: none; /* Hide all pages by default */
+        }
+
+        .page.active {
+            display: block; /* Show active page */
+        }
+        
+        .auth-container, .wizard-step, .app-card {
+            background-color: var(--card-bg);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--border-color);
+            margin-bottom: 1.5rem;
+        }
+        
+        .app-header {
+            color: var(--primary-color);
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .wizard-step h4 {
+             color: var(--primary-color);
+             font-weight: 500;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            font-weight: 500;
+            padding: 0.75rem;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            background-color: #43a047;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        
+        .btn-google {
+            background-color: #fff;
+            color: #757575;
+            border: 1px solid var(--border-color);
+        }
+        .btn-google:hover {
+            background-color: #f5f5f5;
+        }
+
+        .form-control, .form-select {
+            border-radius: 10px;
+            padding: 0.75rem;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.25rem rgba(76, 175, 80, 0.25);
+        }
+        
+        .choice-card-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+        }
+        .choice-card {
+            border: 2px solid var(--border-color);
+            border-radius: 15px;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .choice-card.selected {
+            border-color: var(--primary-color);
+            background-color: var(--light-bg);
+            color: var(--primary-color);
+            font-weight: 500;
+            transform: scale(1.05);
+        }
+        
+        /* Dashboard Styles */
+        .calories-summary {
+            background: linear-gradient(135deg, var(--primary-color), #66BB6A);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        .calories-summary .remaining {
+            font-size: 2.8rem;
+            font-weight: 600;
+        }
+        .nutrient-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        .nutrient-item {
+            text-align: center;
+        }
+        .nutrient-item span {
+            font-size: 0.9rem;
+        }
+        
+        .meal-log-section .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: transparent;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .meal-log-section .btn-add {
+            color: var(--accent-color);
+            font-size: 1.5rem;
+        }
+        
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: var(--card-bg);
+            display: flex;
+            justify-content: space-around;
+            padding: 0.5rem 0;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            border-top: 1px solid var(--border-color);
+            z-index: 1000;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #9e9e9e;
+            cursor: pointer;
+            text-decoration: none;
+            flex-grow: 1;
+        }
+        .nav-item i {
+            font-size: 1.5rem;
+        }
+        .nav-item span {
+            font-size: 0.75rem;
+        }
+        .nav-item.active {
+            color: var(--primary-color);
+        }
+        .auth-link {
+            color: var(--primary-color);
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .auth-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Main Container for all pages -->
+    <div class="main-container">
+
+        <!-- Login Page -->
+        <div id="login-page" class="page active">
+            <div class="auth-container">
+                <h2 class="app-header">mongauanlnwza108lo</h2>
+                <form id="login-form">
+                    <div class="mb-3">
+                        <input type="email" class="form-control" id="login-email" placeholder="อีเมล" required>
+                    </div>
+                    <div class="mb-3">
+                        <input type="password" class="form-control" id="login-password" placeholder="รหัสผ่าน" required>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">เข้าสู่ระบบ</button>
+                        <button type="button" id="google-signin-btn" class="btn btn-google"><i class="bi bi-google"></i> เชื่อมต่อกับ Google</button>
+                    </div>
+                </form>
+                <p class="mt-3 text-center">ยังไม่มีบัญชี? <a href="#" id="show-register-link" class="auth-link">สมัครสมาชิก</a></p>
+            </div>
+        </div>
+
+        <!-- Register Page -->
+        <div id="register-page" class="page">
+            <div class="auth-container">
+                <h2 class="app-header">สร้างบัญชีใหม่</h2>
+                <form id="register-form">
+                    <div class="mb-3">
+                        <input type="email" class="form-control" id="register-email" placeholder="อีเมล" required>
+                    </div>
+                    <div class="mb-3">
+                        <input type="password" class="form-control" id="register-password" placeholder="รหัสผ่าน (อย่างน้อย 6 ตัวอักษร)" required>
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">สมัครสมาชิก</button>
+                    </div>
+                </form>
+                 <p class="mt-3 text-center">มีบัญชีอยู่แล้ว? <a href="#" id="show-login-link" class="auth-link">เข้าสู่ระบบที่นี่</a></p>
+            </div>
+        </div>
+
+        <!-- Onboarding Wizard -->
+        <div id="wizard-page" class="page">
+            <!-- Step 1: Gender -->
+            <div id="wizard-step-1" class="wizard-step">
+                <h4 class="text-center mb-4">ขั้นตอนที่ 1/8: เพศของคุณ</h4>
+                <div class="choice-card-container" data-field="gender"><div class="choice-card" data-value="male">ชาย</div><div class="choice-card" data-value="female">หญิง</div></div>
+                <button class="btn btn-primary w-100 mt-4" onclick="validateAndNextStep(1)">ต่อไป</button>
+            </div>
+            <!-- Step 2: Age, Height, Weight -->
+            <div id="wizard-step-2" class="wizard-step">
+                <h4 class="text-center mb-4">ขั้นตอนที่ 2/8: ข้อมูลส่วนตัว</h4>
+                <div class="mb-3"><label for="age" class="form-label">อายุ (ปี)</label><input type="number" class="form-control" id="age" placeholder="ป้อนอายุ"></div>
+                <div class="mb-3"><label for="height" class="form-label">ส่วนสูง (cm)</label><input type="number" class="form-control" id="height" placeholder="ป้อนส่วนสูง"></div>
+                <div class="mb-3"><label for="weight" class="form-label">น้ำหนัก (kg)</label><input type="number" class="form-control" id="weight" placeholder="ป้อนน้ำหนัก"></div>
+                <button class="btn btn-primary w-100 mt-4" onclick="validateAndNextStep(2)">ต่อไป</button>
+            </div>
+            <!-- Step 3: Goal & Target Weight -->
+            <div id="wizard-step-3" class="wizard-step">
+                <h4 class="text-center mb-4">ขั้นตอนที่ 3/8: เป้าหมายของคุณ</h4>
+                <div class="choice-card-container mb-4" data-field="goal"><div class="choice-card" data-value="lose">ลดน้ำหนัก</div><div class="choice-card" data-value="maintain">รักษาน้ำหนัก</div><div class="choice-card" data-value="gain">เพิ่มน้ำหนัก</div></div>
+                <div class="mb-3"><label for="targetWeight" class="form-label">น้ำหนักเป้าหมาย (kg)</label><input type="number" class="form-control" id="targetWeight" placeholder="ป้อนน้ำหนักเป้าหมาย"></div>
+                <button class="btn btn-primary w-100 mt-4" onclick="validateAndNextStep(3)">ต่อไป</button>
+            </div>
+            <!-- Step 4: Weight Change Speed -->
+            <div id="wizard-step-4" class="wizard-step">
+                <h4 class="text-center mb-4">ขั้นตอนที่ 4/8: ความเร็วในการเปลี่ยนแปลง</h4>
+                <div class="mb-3"><label for="weeklyChange" class="form-label">น้ำหนักที่ต้องการเปลี่ยนแปลง (kg/สัปดาห์)</label><input type="number" class="form-control" id="weeklyChange" step="0.1" value="0.5"></div>
+                <button class="btn btn-primary w-100 mt-4" onclick="validateAndNextStep(4)">ต่อไป</button>
+            </div>
+            <!-- Step 5: Activity Level -->
+             <div id="wizard-step-5" class="wizard-step">
+                <h4 class="text-center mb-4">ขั้นตอนที่ 5/8: ปริมาณกิจกรรม</h4>
+                <div class="choice-card-container" data-field="activityLevel"><div class="choice-card" data-value="1.2">ไม่ออกกำลังกาย</div><div class="choice-card" data-value="1.375">เบา (1-3 วัน/สัปดาห์)</div><div class="choice-card" data-value="1.55">ปานกลาง (3-5 วัน/สัปดาห์)</div><div class="choice-card" data-value="1.725">มาก (6-7 วัน/สัปดาห์)</div></div>
+                <button class="btn btn-primary w-100 mt-4" onclick="validateAndNextStep(5)">ต่อไป</button>
+            </div>
+            <!-- Step 6: Inspiration -->
+            <div id="wizard-step-6" class="wizard-step">
+                <h4 class="text-center mb-4">ขั้นตอนที่ 6/8: แรงบันดาลใจ</h4>
+                <div class="mb-3"><label for="inspiration" class="form-label">อะไรคือแรงบันดาลใจของคุณ (ถ้ามี)</label><input type="text" class="form-control" id="inspiration" placeholder="เช่น งานแต่งงาน, วันหยุด"></div>
+                <div class="mb-3"><label for="eventDate" class="form-label">วันที่จะถึงเป้าหมาย (ถ้ามี)</label><input type="date" class="form-control" id="eventDate"></div>
+                <button class="btn btn-primary w-100 mt-4" onclick="validateAndNextStep(6)">ต่อไป</button>
+            </div>
+            <!-- Step 7: Restrictions & Health -->
+            <div id="wizard-step-7" class="wizard-step">
+                 <h4 class="text-center mb-4">ขั้นตอนที่ 7/8: ข้อจำกัดและสุขภาพ</h4>
+                 <div class="mb-3"><label class="form-label">ข้อจำกัดด้านอาหาร (เลือกได้หลายข้อ)</label><div class="list-group" data-field="restrictions"><label class="list-group-item"><input class="form-check-input me-1" type="checkbox" value="vegetarian"> มังสวิรัติ</label><label class="list-group-item"><input class="form-check-input me-1" type="checkbox" value="halal"> ฮาลาล</label><label class="list-group-item"><input class="form-check-input me-1" type="checkbox" value="allergy"> มีอาการแพ้อาหาร</label></div></div>
+                 <div class="mb-3"><label class="form-label">ปัญหาสุขภาพ (เลือกได้หลายข้อ)</label><div class="list-group" data-field="healthIssues"><label class="list-group-item"><input class="form-check-input me-1" type="checkbox" value="high_blood_pressure"> ความดันสูง</label><label class="list-group-item"><input class="form-check-input me-1" type="checkbox" value="diabetes"> เบาหวาน</label><label class="list-group-item"><input class="form-check-input me-1" type="checkbox" value="cholesterol"> คอเลสเตอรอลสูง</label></div></div>
+                <button class="btn btn-primary w-100 mt-4" onclick="validateAndNextStep(7)">ต่อไป</button>
+            </div>
+            <!-- Step 8: Name -->
+            <div id="wizard-step-8" class="wizard-step">
+                <h4 class="text-center mb-4">ขั้นตอนที่ 8/8: ชื่อของคุณ</h4>
+                <div class="mb-3"><label for="userName" class="form-label">ชื่อที่ต้องการให้แสดง</label><input type="text" class="form-control" id="userName" placeholder="ป้อนชื่อเล่นของคุณ"></div>
+                <button id="finish-wizard-btn" class="btn btn-primary w-100 mt-4">เสร็จสิ้นและเริ่มใช้งาน</button>
+            </div>
+        </div>
+
+        <!-- Main App Dashboard -->
+        <div id="app-page" class="page">
+            <div class="calories-summary">
+                <h5 id="welcome-message">สวัสดี!</h5>
+                <h4>แคลอรี่ที่เหลือ</h4>
+                <div id="calories-remaining" class="remaining">...</div>
+                <div class="progress" style="height: 5px; background-color: rgba(255,255,255,0.3);"><div id="calories-progress" class="progress-bar bg-warning" role="progressbar" style="width: 0%;" ></div></div>
+                <div class="nutrient-summary">
+                    <div class="nutrient-item"><span>โปรตีน</span><div id="protein-total">0/0g</div></div>
+                    <div class="nutrient-item"><span>ไขมัน</span><div id="fat-total">0/0g</div></div>
+                    <div class="nutrient-item"><span>คาร์บ</span><div id="carb-total">0/0g</div></div>
+                    <div class="nutrient-item"><span>น้ำตาล</span><div id="sugar-total">0/0g</div></div>
+                    <div class="nutrient-item"><span>ใยอาหาร</span><div id="fiber-total">0/0g</div></div>
+                    <div class="nutrient-item"><span>โซเดียม</span><div id="sodium-total">0/0mg</div></div>
+                </div>
+            </div>
+            <div id="log-container">
+                <div class="card meal-log-section mb-3"><div class="card-header"><h5 class="mb-0"><i class="bi bi-sunrise-fill text-warning"></i> อาหารเช้า</h5><a href="#" class="btn-add" data-meal-type="breakfast"><i class="bi bi-plus-circle-fill"></i></a></div><ul class="list-group list-group-flush" id="breakfast-list"></ul></div>
+                <div class="card meal-log-section mb-3"><div class="card-header"><h5 class="mb-0"><i class="bi bi-sun-fill text-danger"></i> อาหารกลางวัน</h5><a href="#" class="btn-add" data-meal-type="lunch"><i class="bi bi-plus-circle-fill"></i></a></div><ul class="list-group list-group-flush" id="lunch-list"></ul></div>
+                <div class="card meal-log-section mb-3"><div class="card-header"><h5 class="mb-0"><i class="bi bi-moon-stars-fill text-primary"></i> อาหารเย็น</h5><a href="#" class="btn-add" data-meal-type="dinner"><i class="bi bi-plus-circle-fill"></i></a></div><ul class="list-group list-group-flush" id="dinner-list"></ul></div>
+                <div class="card meal-log-section mb-3"><div class="card-header"><h5 class="mb-0"><i class="bi bi-cup-straw text-info"></i> ของว่าง</h5><a href="#" class="btn-add" data-meal-type="snacks"><i class="bi bi-plus-circle-fill"></i></a></div><ul class="list-group list-group-flush" id="snacks-list"></ul></div>
+            </div>
+        </div>
+        
+        <!-- Account Page -->
+        <div id="account-page" class="page">
+             <div class="app-card text-center">
+                 <h2 class="app-header">บัญชี</h2>
+                 <i class="bi bi-person-circle" style="font-size: 80px; color: var(--primary-color);"></i>
+                 <h4 id="account-name" class="mt-3"></h4>
+                 <p id="account-email"></p>
+                 <p>วันที่เข้าร่วม: <span id="account-created-date"></span></p>
+                 <button id="logoutButton" class="btn btn-danger w-100 mt-3">ออกจากระบบ</button>
+             </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bottom-nav" id="bottom-nav-bar" style="display: none;">
+        <a href="#" class="nav-item active" data-page="app-page"><i class="bi bi-house-fill"></i><span>หน้าหลัก</span></a>
+        <a href="#" class="nav-item" data-page="account-page"><i class="bi bi-person-fill"></i><span>บัญชี</span></a>
+    </nav>
+    
+    <!-- Add/Edit Meal Modal -->
+    <div class="modal fade" id="mealModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title" id="modal-title"></h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <form id="meal-form">
+                        <input type="hidden" id="meal-id"><input type="hidden" id="meal-type">
+                        <div class="mb-3"><label for="meal-name" class="form-label">ชื่ออาหาร</label><input type="text" class="form-control" id="meal-name" required></div>
+                        <div class="mb-3"><label for="meal-calories" class="form-label">แคลอรี่ (kcal)</label><input type="number" class="form-control" id="meal-calories" required min="0"></div>
+                        <div class="row g-2 mb-2">
+                             <div class="col"><label for="meal-protein" class="form-label">โปรตีน (g)</label><input type="number" class="form-control" id="meal-protein" min="0" value="0"></div>
+                             <div class="col"><label for="meal-fat" class="form-label">ไขมัน (g)</label><input type="number" class="form-control" id="meal-fat" min="0" value="0"></div>
+                             <div class="col"><label for="meal-carb" class="form-label">คาร์บ (g)</label><input type="number" class="form-control" id="meal-carb" min="0" value="0"></div>
+                        </div>
+                        <div class="row g-2">
+                             <div class="col"><label for="meal-sugar" class="form-label">น้ำตาล (g)</label><input type="number" class="form-control" id="meal-sugar" min="0" value="0"></div>
+                             <div class="col"><label for="meal-fiber" class="form-label">ใยอาหาร (g)</label><input type="number" class="form-control" id="meal-fiber" min="0" value="0"></div>
+                             <div class="col"><label for="meal-sodium" class="form-label">โซเดียม (mg)</label><input type="number" class="form-control" id="meal-sodium" min="0" value="0"></div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger me-auto" id="delete-meal-btn" style="display:none;">ลบ</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                    <button type="button" class="btn btn-primary" id="save-meal-btn">บันทึก</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getDatabase, ref, set, get, onValue, remove, update, push } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCPPGRPkmpZ-HKgfv8br7JjpGRb74QCiu4",
+            authDomain: "mongauanlnwza108lo.firebaseapp.com",
+            databaseURL: "https://mongauanlnwza108lo-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "mongauanlnwza108lo",
+            storageBucket: "mongauanlnwza108lo.appspot.com",
+            messagingSenderId: "598699403295",
+            appId: "1:598699403295:web:a030c9d8309abf955d0d2a"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+        const googleProvider = new GoogleAuthProvider();
+        
+        let currentUserId = null;
+        let currentUserProfile = {};
+        let dailyLogsUnsubscribe = null;
+        // FIX: Initialize mealModal after the DOM is ready and bootstrap is loaded.
+        let mealModal;
+        
+        const pages = document.querySelectorAll('.page');
+        const bottomNavBar = document.getElementById('bottom-nav-bar');
+        const navItems = document.querySelectorAll('.nav-item');
+
+        function showPage(pageId) {
+            pages.forEach(p => p.classList.toggle('active', p.id === pageId));
+            bottomNavBar.style.display = (pageId === 'app-page' || pageId === 'account-page') ? 'flex' : 'none';
+            navItems.forEach(item => item.classList.toggle('active', item.dataset.page === pageId));
+        }
+
+        document.getElementById('show-register-link').addEventListener('click', (e) => { e.preventDefault(); showPage('register-page'); });
+        document.getElementById('show-login-link').addEventListener('click', (e) => { e.preventDefault(); showPage('login-page'); });
+        navItems.forEach(item => item.addEventListener('click', (e) => { e.preventDefault(); showPage(item.dataset.page); }));
+
+        onAuthStateChanged(auth, async (user) => {
+            if (dailyLogsUnsubscribe) dailyLogsUnsubscribe();
+            if (user) {
+                currentUserId = user.uid;
+                const profileRef = ref(db, `users/${currentUserId}/profile`);
+                const snapshot = await get(profileRef);
+                if (snapshot.exists()) {
+                    currentUserProfile = snapshot.val();
+                    setupDashboard();
+                    listenToDailyLogs();
+                    showPage('app-page');
+                } else {
+                    // Reset wizard for new users
+                    document.querySelectorAll('.wizard-step').forEach(s => s.style.display = 'none');
+                    document.getElementById('wizard-step-1').style.display = 'block';
+                    currentStep = 1;
+                    showPage('wizard-page');
+                }
+                document.getElementById('account-email').textContent = user.email;
+                document.getElementById('account-name').textContent = currentUserProfile.userName || 'ผู้ใช้';
+                document.getElementById('account-created-date').textContent = new Date(user.metadata.creationTime).toLocaleDateString('th-TH');
+            } else {
+                currentUserId = null;
+                currentUserProfile = {};
+                showPage('login-page');
+            }
+        });
+
+        document.getElementById('register-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('register-email').value;
+            const password = document.getElementById('register-password').value;
+            createUserWithEmailAndPassword(auth, email, password).catch(err => alert(err.message));
+        });
+
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            signInWithEmailAndPassword(auth, email, password).catch(err => alert(err.message));
+        });
+
+        document.getElementById('google-signin-btn').addEventListener('click', () => signInWithPopup(auth, googleProvider).catch(err => alert(err.message)));
+        document.getElementById('logoutButton').addEventListener('click', () => signOut(auth));
+
+        // --- Wizard Logic ---
+        const wizardData = {};
+        const wizardSteps = document.querySelectorAll('.wizard-step');
+        let currentStep = 1;
+
+        window.validateAndNextStep = function(step) {
+            const currentStepEl = document.getElementById(`wizard-step-${step}`);
+            let isValid = true;
+
+            const choiceContainers = currentStepEl.querySelectorAll('.choice-card-container');
+            choiceContainers.forEach(container => {
+                const field = container.dataset.field;
+                if (!wizardData[field]) {
+                    alert('กรุณาเลือกตัวเลือกในขั้นตอนนี้');
+                    isValid = false;
+                }
+            });
+            if (!isValid) return;
+
+            const inputs = currentStepEl.querySelectorAll('input[type="number"], input[type="text"]');
+            inputs.forEach(input => {
+                if (!input.value) {
+                    alert('กรุณากรอกข้อมูลให้ครบทุกช่อง');
+                    isValid = false;
+                } else {
+                    wizardData[input.id] = input.value;
+                }
+            });
+            if (!isValid) return;
+
+            // For optional fields in step 6
+            if (step === 6) {
+                 wizardData['inspiration'] = document.getElementById('inspiration').value;
+                 wizardData['eventDate'] = document.getElementById('eventDate').value;
+            }
+
+            currentStep++;
+            wizardSteps.forEach(s => s.style.display = 'none');
+            const nextStepEl = document.getElementById(`wizard-step-${currentStep}`);
+            if (nextStepEl) {
+                nextStepEl.style.display = 'block';
+            }
+        }
+
+        document.querySelectorAll('.choice-card-container').forEach(container => {
+            container.addEventListener('click', (e) => {
+                if (e.target.classList.contains('choice-card')) {
+                    const field = container.dataset.field;
+                    const value = e.target.dataset.value;
+                    wizardData[field] = value;
+                    container.querySelectorAll('.choice-card').forEach(card => card.classList.remove('selected'));
+                    e.target.classList.add('selected');
+                }
+            });
+        });
+        
+        document.getElementById('finish-wizard-btn').addEventListener('click', async () => {
+            // Final validation for the last step
+            const userName = document.getElementById('userName').value;
+            if (!userName) {
+                alert('กรุณาป้อนชื่อของคุณ');
+                return;
+            }
+            wizardData['userName'] = userName;
+
+            // Collect checkbox data from step 7
+            document.querySelectorAll('.list-group[data-field]').forEach(group => {
+                const field = group.dataset.field;
+                wizardData[field] = Array.from(group.querySelectorAll('input:checked')).map(cb => cb.value);
+            });
+
+            const profileRef = ref(db, `users/${currentUserId}/profile`);
+            await set(profileRef, wizardData);
+            currentUserProfile = wizardData;
+            setupDashboard();
+            listenToDailyLogs();
+            showPage('app-page');
+        });
+
+        // --- Core App Logic ---
+        function getTodayDateString() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function calculateTDEE(p) {
+            if (!p || !p.weight || !p.height || !p.age || !p.gender) return 2000;
+            const bmr = (p.gender === 'male')
+                ? 88.362 + (13.397 * p.weight) + (4.799 * p.height) - (5.677 * p.age)
+                : 447.593 + (9.247 * p.weight) + (3.098 * p.height) - (4.330 * p.age);
+            
+            let tdee = bmr * (p.activityLevel || 1.2);
+            
+            const weeklyCaloricChange = (p.weeklyChange || 0.5) * 7700;
+            const dailyCaloricChange = weeklyCaloricChange / 7;
+
+            if (p.goal === 'lose') tdee -= dailyCaloricChange;
+            if (p.goal === 'gain') tdee += dailyCaloricChange;
+            
+            return tdee;
+        }
+
+        function setupDashboard() {
+            const targetCalories = Math.round(calculateTDEE(currentUserProfile));
+            currentUserProfile.targets = {
+                calories: targetCalories,
+                protein: Math.round((targetCalories * 0.30) / 4),
+                fat: Math.round((targetCalories * 0.25) / 9),
+                carb: Math.round((targetCalories * 0.45) / 4),
+                sugar: Math.round(targetCalories * 0.10 / 4),
+                fiber: 25,
+                sodium: 2300
+            };
+            document.getElementById('welcome-message').textContent = `สวัสดี, ${currentUserProfile.userName || 'คุณ'}!`;
+            updateDashboardUI({});
+        }
+        
+        function updateDashboardUI(dailyData) {
+            const targets = currentUserProfile.targets || {};
+            let totals = { cals: 0, prot: 0, fat: 0, carb: 0, sugar: 0, fiber: 0, sodium: 0 };
+            
+            ['breakfast', 'lunch', 'dinner', 'snacks'].forEach(type => {
+                const listEl = document.getElementById(`${type}-list`);
+                listEl.innerHTML = '';
+                if (dailyData && dailyData[type]) {
+                    Object.entries(dailyData[type]).forEach(([id, meal]) => {
+                        Object.keys(totals).forEach(key => {
+                            const mealKey = key === 'cals' ? 'calories' : key;
+                            totals[key] += Number(meal[mealKey]) || 0;
+                        });
+                        const li = document.createElement('li');
+                        li.className = 'list-group-item d-flex justify-content-between align-items-center';
+                        li.innerHTML = `<span>${meal.name}</span><span class="badge bg-primary rounded-pill">${meal.calories} kcal</span>`;
+                        li.onclick = () => openMealModal('edit', type, id, meal);
+                        listEl.appendChild(li);
+                    });
+                }
+            });
+
+            const remainingCals = Math.round((targets.calories || 0) - totals.cals);
+            const progress = Math.min(100, (totals.cals / (targets.calories || 1)) * 100);
+
+            document.getElementById('calories-remaining').textContent = remainingCals.toLocaleString();
+            document.getElementById('calories-progress').style.width = `${progress}%`;
+            document.getElementById('protein-total').textContent = `${Math.round(totals.prot)}/${targets.protein || 0}g`;
+            document.getElementById('fat-total').textContent = `${Math.round(totals.fat)}/${targets.fat || 0}g`;
+            document.getElementById('carb-total').textContent = `${Math.round(totals.carb)}/${targets.carb || 0}g`;
+            document.getElementById('sugar-total').textContent = `${Math.round(totals.sugar)}/${targets.sugar || 0}g`;
+            document.getElementById('fiber-total').textContent = `${Math.round(totals.fiber)}/${targets.fiber || 0}g`;
+            document.getElementById('sodium-total').textContent = `${Math.round(totals.sodium)}/${targets.sodium || 0}mg`;
+        }
+        
+        function listenToDailyLogs() {
+            const todayRef = ref(db, `users/${currentUserId}/dailyLogs/${getTodayDateString()}`);
+            dailyLogsUnsubscribe = onValue(todayRef, (snapshot) => updateDashboardUI(snapshot.val() || {}));
+        }
+        
+        function openMealModal(mode, mealType, mealId = null, mealData = {}) {
+            const form = document.getElementById('meal-form');
+            form.reset();
+            document.getElementById('modal-title').textContent = mode === 'add' ? `เพิ่ม${mealType === 'snacks' ? 'ของว่าง' : 'อาหาร' + mealType.replace('breakfast', 'เช้า').replace('lunch', 'กลางวัน').replace('dinner', 'เย็น')}` : 'แก้ไขรายการอาหาร';
+            document.getElementById('meal-type').value = mealType;
+            document.getElementById('meal-id').value = mealId;
+            document.getElementById('delete-meal-btn').style.display = mode === 'edit' ? 'block' : 'none';
+            if (mode === 'edit') {
+                Object.keys(mealData).forEach(key => {
+                    const input = document.getElementById(`meal-${key}`);
+                    if (input) input.value = mealData[key];
+                });
+            }
+            mealModal.show();
+        }
+
+        document.getElementById('log-container').addEventListener('click', (e) => {
+            const addButton = e.target.closest('.btn-add');
+            if (addButton) { e.preventDefault(); openMealModal('add', addButton.dataset.mealType); }
+        });
+
+        document.getElementById('save-meal-btn').addEventListener('click', () => {
+            const mealId = document.getElementById('meal-id').value;
+            const mealType = document.getElementById('meal-type').value;
+            const mealData = {
+                name: document.getElementById('meal-name').value,
+                calories: Number(document.getElementById('meal-calories').value),
+                protein: Number(document.getElementById('meal-protein').value),
+                fat: Number(document.getElementById('meal-fat').value),
+                carb: Number(document.getElementById('meal-carb').value),
+                sugar: Number(document.getElementById('meal-sugar').value),
+                fiber: Number(document.getElementById('meal-fiber').value),
+                sodium: Number(document.getElementById('meal-sodium').value)
+            };
+            if (!mealData.name || isNaN(mealData.calories)) { alert('กรุณากรอกชื่อและแคลอรี่ให้ถูกต้อง'); return; }
+            const today = getTodayDateString();
+            const logPath = `users/${currentUserId}/dailyLogs/${today}/${mealType}`;
+            const logRef = mealId ? ref(db, `${logPath}/${mealId}`) : push(ref(db, logPath));
+            set(logRef, mealData);
+            mealModal.hide();
+        });
+
+        document.getElementById('delete-meal-btn').addEventListener('click', () => {
+            if (confirm('คุณแน่ใจหรือไม่ว่าต้องการลบรายการนี้?')) {
+                const mealId = document.getElementById('meal-id').value;
+                const mealType = document.getElementById('meal-type').value;
+                const today = getTodayDateString();
+                remove(ref(db, `users/${currentUserId}/dailyLogs/${today}/${mealType}/${mealId}`));
+                mealModal.hide();
+            }
+        });
+        
+        // Initialize Bootstrap components once the document is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            mealModal = new bootstrap.Modal(document.getElementById('mealModal'));
+        });
+
+        showPage('login-page');
+    </script>
+</body>
+</html>
